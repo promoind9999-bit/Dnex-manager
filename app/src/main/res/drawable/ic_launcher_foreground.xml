@@ -4,20 +4,17 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Outer architectural vault shield -->
     <path
         android:fillColor="#2563EB"
         android:pathData="M34,30 L50,30 L56,36 L74,36 C77.3,36 80,38.7 80,42 L80,72 C80,75.3 77.3,78 74,78 L34,78 C30.7,78 28,75.3 28,72 L28,36 C28,32.7 30.7,30 34,30 Z" />
-    <!-- Crisp inner layer -->
     <path
-        android:fillColor="#0F172A"
+        android:fillColor="#0B0D12"
         android:pathData="M34,42 L74,42 C75.7,42 77,43.3 77,45 L77,72 C77,73.7 75.7,75 74,75 L34,75 C32.3,75 31,73.7 31,72 L31,45 C31,43.3 32.3,42 34,42 Z" />
-    <!-- Geometric N / Vault keyhole monogram -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M34,35 L48,35 L52,39 L34,39 Z" />
+    <!-- Crisp D monogram -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M43,68 L43,49 L47.2,49 L59.8,62.2 L59.8,49 L64,49 L64,68 L59.8,68 L47.2,54.8 L47.2,68 Z" />
-    <!-- Precision accent notch -->
-    <path
-        android:fillColor="#60A5FA"
-        android:pathData="M34,35 L48,35 L52,39 L34,39 Z" />
+        android:pathData="M45,48 L55,48 C62,48 66,52 66,58.5 C66,65 62,69 55,69 L45,69 Z M50,52.5 L50,64.5 L54.8,64.5 C58.8,64.5 61,62.3 61,58.5 C61,54.7 58.8,52.5 54.8,52.5 Z" />
 </vector>

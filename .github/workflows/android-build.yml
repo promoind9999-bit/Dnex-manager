@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build NexVault Debug APK
+    name: Build DNEX Manager Debug APK
     runs-on: ubuntu-latest
 
     steps:
@@ -50,12 +50,12 @@ jobs:
 
       - name: Stage named APK artifact
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk NexVault-debug.apk
-          ls -lh NexVault-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk DNEX-Manager-debug.apk
+          ls -lh DNEX-Manager-debug.apk
 
-      - name: Upload NexVault-debug.apk artifact
+      - name: Upload DNEX-Manager-debug.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NexVault-debug.apk
-          path: NexVault-debug.apk
+          name: DNEX-Manager-debug.apk
+          path: DNEX-Manager-debug.apk
           retention-days: 30

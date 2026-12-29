@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.NexVault" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Dnex" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F8FAFC</item>
     </style>
 
-    <style name="Theme.NexVault.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Dnex.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#0F172A</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/Theme.NexVault</item>
+        <item name="postSplashScreenTheme">@style/Theme.Dnex</item>
     </style>
 </resources>

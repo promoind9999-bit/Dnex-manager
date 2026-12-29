@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Deep obsidian architectural canvas -->
+    <path
+        android:fillColor="#0B0D12"
+        android:pathData="M0,0h320v180h-320z" />
+    <!-- Subtle diagonal geometric sheen -->
+    <path
+        android:fillColor="#161C2B"
+        android:pathData="M180,0 L320,0 L320,180 L90,180 Z"
+        android:fillAlpha="0.65" />
+    <!-- Gold hairline accent rail -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M0,174 L320,174 L320,180 L0,180 Z" />
+    <!-- Luxury electric blue glow accent -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M34,54 L58,54 L66,62 L98,62 C102.4,62 106,65.6 106,70 L106,118 C106,122.4 102.4,126 98,126 L34,126 C29.6,126 26,122.4 26,118 L26,62 C26,57.6 29.6,54 34,54 Z" />
+    <!-- Inner folder vault face -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M32,70 L100,70 C102,70 103,71.5 103,73.5 L103,119 C103,121 101.5,123 99,123 L33,123 C30.5,123 29,121 29,119 L29,73.5 C29,71.5 30,70 32,70 Z" />
+    <!-- Champagne gold tab bar -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M34,60 L56,60 L61,65 L34,65 Z" />
+    <!-- Crisp D monogram inside vault folder -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,82 L66,82 C75.5,82 81,88 81,96.5 C81,105 75.5,111 66,111 L52,111 Z M59,88.5 L59,104.5 L65.5,104.5 C71,104.5 74,101.5 74,96.5 C74,91.5 71,88.5 65.5,88.5 Z" />
+    <!-- Wordmark stylized bars for DNEX TV banner -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M132,70 L149,70 C161,70 168,77 168,88 C168,99 161,106 149,106 L132,106 Z M140,77 L140,99 L148.5,99 C155.5,99 159.5,95 159.5,88 C159.5,81 155.5,77 148.5,77 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M178,106 L178,70 L186,70 L204,93.5 L204,70 L212,70 L212,106 L204,106 L186,82.5 L186,106 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M223,106 L223,70 L249,70 L249,77 L231,77 L231,84.5 L247,84.5 L247,91 L231,91 L231,99 L249.5,99 L249.5,106 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M258,106 L270,87.5 L258.5,70 L268,70 L275,81.5 L282,70 L291.5,70 L280,87.5 L292,106 L282.5,106 L275,93.5 L267.5,106 Z" />
+    <!-- Subtle subtitle bar representing MANAGER -->
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M132,118 L244,118 L244,121 L132,121 Z"
+        android:fillAlpha="0.6" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M252,118 L292,118 L292,121 L252,121 Z" />
+</vector>

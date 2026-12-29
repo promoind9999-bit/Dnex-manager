@@ -1,33 +1,30 @@
-# NexVault (`com.nexvault.files`)
+# DNEX Manager (`com.dnex.manager`)
 
-Executive-grade Android File Manager built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Clean Architecture**, and **Coroutines/StateFlow**.
+Flagship, universal **Android Phone + Tablet + Android TV** intelligent file manager built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room DB**, **Clean Architecture**, and **Coroutines/StateFlow**.
 
 ## Highlights
 
-- **Executive Design System**: Refined neutral surfaces with deep navy/slate (`#0F172A`) and electric blue (`#2563EB`) accents, crisp hairline dividers, adaptive typography, and **Light / True AMOLED Dark / System** theme toggle.
-- **Custom Vector File Icons & LRU Thumbnails**: Custom badges for PDF, DOCX, XLSX, PPTX, APK, ZIP/TAR, Image, Video, Audio, Code, and Vault items with memory-bounded `LruCache` thumbnails (images, videos, APKs, PDF page 0).
-- **Android 8–15 Storage Support**: `MANAGE_EXTERNAL_STORAGE` (All Files Access) onboarding bottom sheet, legacy storage fallback (API 26–29), and persisted `SAF` tree picker fallback.
-- **Home Dashboard**: Animated interactive storage donut chart & segmented breakdown bar, Quick Access pinned folders, Recent Files carousel, and Smart Cleanup card.
-- **Files Explorer (Multi-Tab & Dual-Pane)**: Tabbed browsing, split dual-pane toggle, List/Grid/Compact view modes, advanced sorting (name, date, size, type, folders-first), breadcrumbs, and a haptic multi-select floating action bar.
-- **Full CRUD & Recycle Bin**: Copy, Move, Rename, Delete (recoverable Recycle Bin / Trash or permanent), Create Folder/File, and Pin to Home.
-- **Background Operation Queue**: Coroutine-powered queue with live progress notification, in-app bottom sheet (speed, ETA, cancellation).
-- **Deep Search Engine**: Instant debounced search with filters for file type, extension, size range, and modified date.
-- **Archives & Built-in Viewers**:
-  - Real ZIP, TAR, and TAR.GZ compression/extraction (with Zip-Slip path traversal guard)
-  - Pinch-to-zoom Image Viewer
-  - Monospace Text / Code / Log Reader (line numbers, wrap toggle, copy)
-  - Native `PdfRenderer` PDF Preview
-  - APK Inspector (package name, version, min/target SDK, SHA-256 digest, permissions, install CTA)
-- **Encrypted Vault**: Local `PBKDF2WithHmacSHA256` + `AES-256-GCM` authenticated file encryption with unique random IV per file.
+- **4 Curated Luxury Theme Presets** (live switcher, DataStore persisted):
+  1. **Executive Slate & Electric Blue** (`#0F172A` / `#2563EB`)
+  2. **Obsidian Gold** (`#0B0D12` / `#D4AF37` champagne gold)
+  3. **Pearl Light** (bright iOS-grade minimal)
+  4. **True AMOLED Midnight** (pure `#000000` power saver)
+- **Instant Sinhala (සිංහල) + English Toggle**: Switch UI language in-app without changing system settings.
+- **Universal Phone / Tablet / Android TV (Single APK)**:
+  - `LEANBACK_LAUNCHER` + custom vector `tv_banner.xml`
+  - Phone bottom bar, Tablet `NavigationRail` + dual-pane split view, TV 10-foot sidebar with glowing `tvFocusable()` D-Pad focus rings and numeric TV PIN pad
+- **100% Offline Smart Intelligence Engine**:
+  - Smart Auto-Classification (`Invoices & Receipts`, `Screenshots`, `Messaging Media`, `Downloads`, `Code & Projects`, `APKs`)
+  - Natural-Language Smart Search (`"large videos > 100mb"`, `"pdf this week"`, `"apk downloads"`, `"old screenshots"`, `"invoice"`)
+  - Exact Duplicate Finder (Size bucket → Partial hash → full SHA-256) with **Keep Newest / Keep Oldest**
+  - Smart Batch Rename Assistant with live preview (Prefix/Suffix, Find & Replace, Sequential Numbering, Date Stamp, Clean Filename)
+- **Business Power & Security Suite**:
+  - **AES-256-GCM Encrypted Vault** with `BiometricPrompt`, PIN fallback, D-Pad numeric PIN pad, secure temp wipe, and auto-lock on backgrounding
+  - **Built-in Wi-Fi Transfer Server** (responsive dark/gold HTTP web UI, QR code via ZXing, optional 4-digit PIN lock, Foreground Service)
+  - **Smart Color Tags & Workspaces** persisted in **Room DB**
+  - **Optional Shizuku Elevated Mode** detector for `Android/data` and `Android/obb`
+- **All Core File Engine Features**: Multi-tab + Dual-pane browsing, Grid/List/Compact view, sorting, CRUD, Recycle Bin, background operation queue (speed, ETA, cancel, notifications), LRU thumbnails, ZIP/TAR/TAR.GZ compression & extraction, and built-in Image, Text/Code, PDF, and APK Inspector viewers.
 
-## Build & CI
+## CI / Automated Builds
 
-This repository builds automatically via GitHub Actions (`.github/workflows/android-build.yml`) on pushes to `main` and manual `workflow_dispatch`, running unit tests and uploading **`NexVault-debug.apk`**.
-
-### Local Build
-
-```bash
-./gradlew testDebugUnitTest assembleDebug
-```
-
-Output APK: `app/build/outputs/apk/debug/app-debug.apk`
+GitHub Actions (`.github/workflows/android-build.yml`) automatically runs `testDebugUnitTest` and `assembleDebug` on every push to `main` and manual dispatch, uploading **`DNEX-Manager-debug.apk`**.

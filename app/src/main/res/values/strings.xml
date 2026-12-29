@@ -1,5 +1,7 @@
 <resources>
-    <string name="app_name">NexVault</string>
+    <string name="app_name">DNEX Manager</string>
     <string name="notification_channel_ops">File Operations</string>
     <string name="notification_channel_ops_desc">Live progress notifications for copy, move, archive, and vault tasks</string>
+    <string name="notification_channel_transfer">Wi-Fi Transfer Server</string>
+    <string name="notification_channel_transfer_desc">Active status notification for local wireless file transfers</string>
 </resources>

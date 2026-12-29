@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NexVault"
+rootProject.name = "DNEX Manager"
 include(":app")
