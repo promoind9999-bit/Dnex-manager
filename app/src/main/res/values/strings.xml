@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">NexVault</string>
+    <string name="notification_channel_ops">File Operations</string>
+    <string name="notification_channel_ops_desc">Live progress notifications for copy, move, archive, and vault tasks</string>
+</resources>

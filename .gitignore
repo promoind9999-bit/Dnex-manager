@@ -1,0 +1,27 @@
+# Gradle & Build
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+app/build/
+app/release/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Keystore / secrets
+*.jks
+*.keystore
+keystore.properties
+google-services.json
