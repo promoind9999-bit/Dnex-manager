@@ -55,6 +55,7 @@ object WallpaperHelper {
                     bitmap.recycle()
                 }
             }
+            Unit
         }
     }
 
