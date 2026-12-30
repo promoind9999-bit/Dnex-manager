@@ -23,7 +23,13 @@ Flagship, universal **Android Phone + Tablet + Android TV** intelligent file man
   - **Built-in Wi-Fi Transfer Server** (responsive dark/gold HTTP web UI, QR code via ZXing, optional 4-digit PIN lock, Foreground Service)
   - **Smart Color Tags & Workspaces** persisted in **Room DB**
   - **Optional Shizuku Elevated Mode** detector for `Android/data` and `Android/obb`
-- **All Core File Engine Features**: Multi-tab + Dual-pane browsing, Grid/List/Compact view, sorting, CRUD, Recycle Bin, background operation queue (speed, ETA, cancel, notifications), LRU thumbnails, ZIP/TAR/TAR.GZ compression & extraction, and built-in Image, Text/Code, PDF, and APK Inspector viewers.
+- **Built-in Luxury Media Suite (Phone + Tablet + Android TV)**:
+  - **Image Viewer (`ImageViewerScreen`)**: Coil Compose, `HorizontalPager`, pinch/double-tap zoom & pan (zero pager conflict), Rotate 90°, Slideshow (3s/5s), Info/EXIF sheet, Share, Rename, Delete to Recycle Bin, **Set as Wallpaper** (Home/Lock/Both), D-Pad navigation
+  - **Video Player (`VideoPlayerScreen`)**: Media3 ExoPlayer, auto-hiding HUD, ±10s double-tap seek, vertical drag Brightness/Volume gestures, speed (`0.5x–2x`), aspect ratio (`Fit`/`Fill`/`Zoom`), rotation toggle, Room DB playback position memory, D-Pad remote support
+  - **Audio Player (`AudioPlayerScreen` + `MiniAudioPlayerBar`)**: Media3 ExoPlayer with album art, seek bar, Next/Prev, Shuffle, Repeat (`OFF`/`ALL`/`ONE`), and collapsible mini-player while browsing
+  - **Vault Media Security**: `FLAG_SECURE` + immediate temp decrypted file cleanup on close
+- **External Picker & Wallpaper Support**: Full `ACTION_GET_CONTENT` / `ACTION_PICK` support (`*/*`, `image/*`, `video/*`, `audio/*`) returning safe `FileProvider` `content://` URIs (`FLAG_GRANT_READ_URI_PERMISSION`) for launchers like D Launcher, plus `WallpaperManager` (`SET_WALLPAPER`).
+- **All Core File Engine Features**: Multi-tab + Dual-pane browsing, Grid/List/Compact view, sorting, CRUD, Recycle Bin, background operation queue (speed, ETA, cancel, notifications), LRU thumbnails, ZIP/TAR/TAR.GZ compression & extraction, and built-in Text/Code, PDF, and APK Inspector viewers.
 
 ## CI / Automated Builds
 

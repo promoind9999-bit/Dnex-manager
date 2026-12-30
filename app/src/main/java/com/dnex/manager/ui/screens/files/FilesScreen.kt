@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -99,6 +100,7 @@ fun FilesScreen(
     onClearClipboard: () -> Unit,
     onOpenFile: (FileItem) -> Unit,
     onShareItems: (List<FileItem>) -> Unit,
+    onSetWallpaper: (FileItem) -> Unit = {},
     onOpenSearch: () -> Unit,
     onRequestPermission: () -> Unit,
     onNavigateToVault: () -> Unit,
@@ -524,6 +526,12 @@ fun FilesScreen(
                     viewModel.encryptToVault(listOf(item), onMessage, onNavigateToVault)
                 }
             } else null,
+            onWallpaper = if (!item.isDirectory && item.category == com.dnex.manager.domain.model.FileCategory.IMAGE) {
+                {
+                    itemMenuTarget = null
+                    onSetWallpaper(item)
+                }
+            } else null,
             onShare = if (!item.isDirectory) {
                 {
                     itemMenuTarget = null
@@ -657,6 +665,7 @@ private fun ItemQuickMenuDialog(
     onCompress: () -> Unit,
     onExtract: (() -> Unit)?,
     onEncrypt: (() -> Unit)?,
+    onWallpaper: (() -> Unit)?,
     onShare: (() -> Unit)?,
     onProperties: () -> Unit,
     onDelete: () -> Unit
@@ -680,6 +689,9 @@ private fun ItemQuickMenuDialog(
                     QuickMenuRow(Icons.Rounded.Unarchive, "Extract here", onExtract)
                 }
                 QuickMenuRow(Icons.Rounded.FolderZip, "Compress (ZIP / TAR.GZ)", onCompress)
+                if (onWallpaper != null) {
+                    QuickMenuRow(Icons.Rounded.Wallpaper, "Set as Wallpaper", onWallpaper)
+                }
                 if (onEncrypt != null) {
                     QuickMenuRow(Icons.Rounded.Lock, "Encrypt to Vault", onEncrypt)
                 }

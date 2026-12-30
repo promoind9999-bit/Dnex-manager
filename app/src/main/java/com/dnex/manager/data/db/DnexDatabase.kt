@@ -38,6 +38,14 @@ data class WorkspaceBookmarkEntity(
     val sortOrder: Int = 0
 )
 
+@Entity(tableName = "playback_positions")
+data class PlaybackPositionEntity(
+    @PrimaryKey val filePath: String,
+    val positionMs: Long,
+    val durationMs: Long,
+    val updatedAtMillis: Long = System.currentTimeMillis()
+)
+
 @Dao
 interface DnexDao {
 
@@ -76,15 +84,26 @@ interface DnexDao {
 
     @Query("DELETE FROM workspace_bookmarks WHERE path = :path")
     suspend fun deleteBookmark(path: String)
+
+    // Video playback position memory
+    @Query("SELECT * FROM playback_positions WHERE filePath = :filePath LIMIT 1")
+    suspend fun getPlaybackPosition(filePath: String): PlaybackPositionEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun savePlaybackPosition(entity: PlaybackPositionEntity)
+
+    @Query("DELETE FROM playback_positions WHERE filePath = :filePath")
+    suspend fun clearPlaybackPosition(filePath: String)
 }
 
 @Database(
     entities = [
         FileTagEntity::class,
         FileTagAssignmentEntity::class,
-        WorkspaceBookmarkEntity::class
+        WorkspaceBookmarkEntity::class,
+        PlaybackPositionEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class DnexDatabase : RoomDatabase() {

@@ -1,6 +1,8 @@
 package com.dnex.manager
 
 import android.Manifest
+import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -12,18 +14,23 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import com.dnex.manager.data.local.DeviceProfileDetector
+import com.dnex.manager.data.local.FileUtils
 import com.dnex.manager.data.local.StoragePermissionHelper
+import com.dnex.manager.domain.model.PickerRequest
 import com.dnex.manager.ui.i18n.LocalAppStrings
 import com.dnex.manager.ui.i18n.stringsFor
 import com.dnex.manager.ui.navigation.DnexApp
 import com.dnex.manager.ui.state.MainViewModel
 import com.dnex.manager.ui.theme.DnexTheme
+import java.io.File
 
 /**
  * Extends FragmentActivity so BiometricPrompt works seamlessly on supported phones/tablets.
+ * Also handles external ACTION_GET_CONTENT / ACTION_PICK requests returning FileProvider content:// URIs.
  */
 class MainActivity : FragmentActivity() {
 
@@ -76,6 +83,8 @@ class MainActivity : FragmentActivity() {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
+        val pickerRequest = parsePickerIntent(intent)
+
         setContent {
             val preset by mainViewModel.themePreset.collectAsState()
             val language by mainViewModel.appLanguage.collectAsState()
@@ -87,6 +96,12 @@ class MainActivity : FragmentActivity() {
                     DnexApp(
                         mainViewModel = mainViewModel,
                         deviceProfile = profile,
+                        pickerRequest = pickerRequest,
+                        onPickFile = ::returnPickedFile,
+                        onCancelPicker = {
+                            setResult(Activity.RESULT_CANCELED)
+                            finish()
+                        },
                         onRequestAllFilesAccess = ::requestStorageAccess,
                         onLaunchSafPicker = { safTreeLauncher.launch(null) }
                     )
@@ -103,9 +118,36 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Auto-lock encrypted vault whenever the app leaves the foreground
+        // Auto-lock encrypted vault & purge any active Vault temp audio when leaving foreground
         if (!isChangingConfigurations) {
+            mainViewModel.container.mediaPlaybackManager.stopAndRelease(clearVaultOnly = true)
             mainViewModel.autoLockVaultOnBackground()
+        }
+    }
+
+    private fun parsePickerIntent(incoming: Intent?): PickerRequest {
+        if (incoming == null) return PickerRequest(active = false)
+        val action = incoming.action
+        val isPicker = action == Intent.ACTION_GET_CONTENT || action == Intent.ACTION_PICK
+        if (!isPicker) return PickerRequest(active = false)
+        val mime = incoming.type?.takeIf { it.isNotBlank() } ?: "*/*"
+        val allowMulti = incoming.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false)
+        return PickerRequest(active = true, mimeType = mime, allowMultiple = allowMulti)
+    }
+
+    private fun returnPickedFile(file: File) {
+        try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val mimeType = FileUtils.getMimeType(file.name, false)
+            val resultIntent = Intent().apply {
+                setDataAndType(uri, mimeType)
+                clipData = ClipData.newUri(contentResolver, file.name, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            setResult(Activity.RESULT_OK, resultIntent)
+            finish()
+        } catch (e: Exception) {
+            mainViewModel.emitMessage("Unable to return file: ${e.message ?: "FileProvider error"}")
         }
     }
 

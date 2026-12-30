@@ -4,6 +4,7 @@ import android.content.Context
 import com.dnex.manager.data.cache.ThumbnailCache
 import com.dnex.manager.data.db.DnexDatabase
 import com.dnex.manager.data.local.FileOperationQueue
+import com.dnex.manager.data.media.MediaPlaybackManager
 import com.dnex.manager.data.repository.DataStorePreferencesRepository
 import com.dnex.manager.data.repository.EncryptedVaultRepository
 import com.dnex.manager.data.repository.LocalArchiveRepository
@@ -29,6 +30,7 @@ class AppContainer(context: Context) {
     val database: DnexDatabase by lazy { DnexDatabase.getInstance(appContext) }
     val thumbnailCache: ThumbnailCache by lazy { ThumbnailCache(appContext) }
     val operationQueue: FileOperationQueue by lazy { FileOperationQueue(appContext) }
+    val mediaPlaybackManager: MediaPlaybackManager by lazy { MediaPlaybackManager(appContext) }
     val fileRepository: FileRepository by lazy { LocalFileRepository(appContext) }
     val archiveRepository: ArchiveRepository by lazy { LocalArchiveRepository() }
     val vaultRepository: VaultRepository by lazy { EncryptedVaultRepository(appContext) }

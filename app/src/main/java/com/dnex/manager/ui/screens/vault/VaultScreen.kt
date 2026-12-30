@@ -305,7 +305,7 @@ private fun VaultAuthView(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     if (key == "⌫") {
-                                        Icon(Icons.AutoMirrored.Rounded.Backspace, contentDescription = "Backspace", tint = extras.textPrimary)
+                                        Icon(Icons.Rounded.Backspace, contentDescription = "Backspace", tint = extras.textPrimary)
                                     } else {
                                         Text(key, style = MaterialTheme.typography.titleLarge, color = extras.textPrimary)
                                     }

@@ -31,7 +31,9 @@ object Routes {
     const val BATCH_RENAME = "batch_rename?path={path}"
     const val TAGS = "tags"
     const val SEARCH = "search?filter={filter}&query={query}"
-    const val IMAGE_VIEWER = "viewer/image?path={path}"
+    const val IMAGE_VIEWER = "viewer/image?path={path}&vault={vault}"
+    const val VIDEO_PLAYER = "viewer/video?path={path}&vault={vault}"
+    const val AUDIO_PLAYER = "viewer/audio?path={path}&vault={vault}"
     const val TEXT_VIEWER = "viewer/text?path={path}"
     const val PDF_VIEWER = "viewer/pdf?path={path}"
     const val APK_INSPECTOR = "viewer/apk?path={path}"
@@ -42,7 +44,15 @@ object Routes {
     fun batchRename(folderPath: String = ""): String =
         "batch_rename?path=${Uri.encode(folderPath)}"
 
-    fun imageViewer(path: String): String = "viewer/image?path=${Uri.encode(path)}"
+    fun imageViewer(path: String, isVault: Boolean = false): String =
+        "viewer/image?path=${Uri.encode(path)}&vault=$isVault"
+
+    fun videoPlayer(path: String, isVault: Boolean = false): String =
+        "viewer/video?path=${Uri.encode(path)}&vault=$isVault"
+
+    fun audioPlayer(path: String, isVault: Boolean = false): String =
+        "viewer/audio?path=${Uri.encode(path)}&vault=$isVault"
+
     fun textViewer(path: String): String = "viewer/text?path=${Uri.encode(path)}"
     fun pdfViewer(path: String): String = "viewer/pdf?path=${Uri.encode(path)}"
     fun apkInspector(path: String): String = "viewer/apk?path=${Uri.encode(path)}"

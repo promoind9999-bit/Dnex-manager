@@ -17,7 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -28,13 +32,17 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,12 +60,16 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.dnex.manager.data.local.DeviceProfile
 import com.dnex.manager.data.local.FileUtils
+import com.dnex.manager.data.media.WallpaperHelper
 import com.dnex.manager.domain.model.FileCategory
 import com.dnex.manager.domain.model.FileItem
 import com.dnex.manager.domain.model.FileTypeFilter
+import com.dnex.manager.domain.model.PickerRequest
 import com.dnex.manager.ui.components.HairlineDivider
+import com.dnex.manager.ui.components.MiniAudioPlayerBar
 import com.dnex.manager.ui.components.OperationQueueSheet
 import com.dnex.manager.ui.components.PermissionOnboardingSheet
+import com.dnex.manager.ui.components.WallpaperTargetDialog
 import com.dnex.manager.ui.components.tvFocusable
 import com.dnex.manager.ui.i18n.strings
 import com.dnex.manager.ui.screens.files.FilesScreen
@@ -76,22 +88,29 @@ import com.dnex.manager.ui.screens.transfer.TransferServerScreen
 import com.dnex.manager.ui.screens.vault.VaultScreen
 import com.dnex.manager.ui.screens.vault.VaultViewModel
 import com.dnex.manager.ui.screens.viewer.ApkInspectorScreen
+import com.dnex.manager.ui.screens.viewer.AudioPlayerScreen
 import com.dnex.manager.ui.screens.viewer.ImageViewerScreen
 import com.dnex.manager.ui.screens.viewer.PdfViewerScreen
 import com.dnex.manager.ui.screens.viewer.TextViewerScreen
+import com.dnex.manager.ui.screens.viewer.VideoPlayerScreen
 import com.dnex.manager.ui.screens.viewer.ViewerViewModel
 import com.dnex.manager.ui.state.MainViewModel
 import com.dnex.manager.ui.theme.DnexTheme
+import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
 fun DnexApp(
     mainViewModel: MainViewModel,
     deviceProfile: DeviceProfile,
+    pickerRequest: PickerRequest = PickerRequest(active = false),
+    onPickFile: (File) -> Unit = {},
+    onCancelPicker: () -> Unit = {},
     onRequestAllFilesAccess: () -> Unit,
     onLaunchSafPicker: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
     val extras = DnexTheme.extras
@@ -113,9 +132,15 @@ fun DnexApp(
     val clipboard by mainViewModel.clipboard.collectAsState()
     val showPermissionSheet by mainViewModel.showPermissionSheet.collectAsState()
     val showQueueSheet by mainViewModel.showQueueSheet.collectAsState()
+    val audioState by container.mediaPlaybackManager.state.collectAsState()
+
+    var wallpaperTargetPath by remember { mutableStateOf<String?>(null) }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val isInFullScreenMedia = currentRoute?.startsWith("viewer/image") == true ||
+        currentRoute?.startsWith("viewer/video") == true ||
+        currentRoute?.startsWith("viewer/audio") == true
     val showTopLevelNav = currentRoute in listOf(Routes.HOME, Routes.FILES, Routes.VAULT, Routes.TOOLS)
 
     LaunchedEffect(Unit) {
@@ -129,6 +154,17 @@ fun DnexApp(
         filesViewModel.refreshAllVisiblePanes()
     }
 
+    // If launched as an external Picker for images/videos/audio/files, open Files straight away
+    LaunchedEffect(pickerRequest.active) {
+        if (pickerRequest.active && currentRoute == Routes.HOME) {
+            navController.navigate(Routes.FILES) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
     val navigateToTab: (String) -> Unit = { route ->
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -137,16 +173,30 @@ fun DnexApp(
         }
     }
 
-    val openFile: (FileItem) -> Unit = { item ->
+    val openFile: (FileItem, Boolean) -> Unit = { item, isFromVault ->
         if (item.isDirectory) {
             filesViewModel.openPath(item.path, isSaf = item.isSafUri, paneId = 0)
             navigateToTab(Routes.FILES)
+        } else if (pickerRequest.active && !isFromVault) {
+            if (pickerRequest.matches(item.mimeType, false)) {
+                onPickFile(File(item.path))
+            } else {
+                mainViewModel.emitMessage("Please ${pickerRequest.label.lowercase()} (${pickerRequest.mimeType})")
+            }
         } else {
             when {
-                item.category == FileCategory.IMAGE -> navController.navigate(Routes.imageViewer(item.path))
-                item.category == FileCategory.PDF -> navController.navigate(Routes.pdfViewer(item.path))
-                item.category == FileCategory.APK -> navController.navigate(Routes.apkInspector(item.path))
-                FileUtils.isTextReadable(item.category, item.extension) -> navController.navigate(Routes.textViewer(item.path))
+                item.category == FileCategory.IMAGE ->
+                    navController.navigate(Routes.imageViewer(item.path, isVault = isFromVault))
+                item.category == FileCategory.VIDEO ->
+                    navController.navigate(Routes.videoPlayer(item.path, isVault = isFromVault))
+                item.category == FileCategory.AUDIO ->
+                    navController.navigate(Routes.audioPlayer(item.path, isVault = isFromVault))
+                item.category == FileCategory.PDF ->
+                    navController.navigate(Routes.pdfViewer(item.path))
+                item.category == FileCategory.APK ->
+                    navController.navigate(Routes.apkInspector(item.path))
+                FileUtils.isTextReadable(item.category, item.extension) ->
+                    navController.navigate(Routes.textViewer(item.path))
                 else -> openExternalFile(context, item.path, item.mimeType) { msg ->
                     mainViewModel.emitMessage(msg)
                 }
@@ -166,35 +216,87 @@ fun DnexApp(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        bottomBar = {
-            if (showTopLevelNav && !deviceProfile.useSideRail) {
-                Box {
-                    NavigationBar(containerColor = extras.surfaceElevated, tonalElevation = 0.dp) {
-                        BottomNavTab.entries.forEach { tab ->
-                            val selected = currentRoute == tab.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navigateToTab(tab.route) },
-                                icon = { Icon(tab.icon, contentDescription = localizedLabel(tab)) },
-                                label = {
-                                    Text(
-                                        text = localizedLabel(tab),
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                        )
-                                    )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = extras.accentTint,
-                                    unselectedIconColor = extras.textTertiary,
-                                    unselectedTextColor = extras.textTertiary
-                                )
+        topBar = {
+            if (pickerRequest.active && !isInFullScreenMedia) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.FileOpen,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = pickerRequest.label,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                            )
+                            Text(
+                                text = "Tap a file to return it securely via FileProvider",
+                                style = MaterialTheme.typography.labelSmall
                             )
                         }
+                        IconButton(onClick = onCancelPicker) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Cancel picker")
+                        }
                     }
-                    HairlineDivider()
+                }
+            }
+        },
+        bottomBar = {
+            Column {
+                MiniAudioPlayerBar(
+                    state = audioState,
+                    visible = !isInFullScreenMedia && !pickerRequest.active,
+                    onOpenPlayer = {
+                        if (audioState.currentPath.isNotBlank()) {
+                            navController.navigate(
+                                Routes.audioPlayer(audioState.currentPath, isVault = audioState.isVaultMedia)
+                            )
+                        }
+                    },
+                    onTogglePlay = { container.mediaPlaybackManager.togglePlayPause() },
+                    onNext = { container.mediaPlaybackManager.nextTrack() },
+                    onClose = { container.mediaPlaybackManager.stopAndRelease() }
+                )
+                if (showTopLevelNav && !deviceProfile.useSideRail) {
+                    Box {
+                        NavigationBar(containerColor = extras.surfaceElevated, tonalElevation = 0.dp) {
+                            BottomNavTab.entries.forEach { tab ->
+                                val selected = currentRoute == tab.route
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { navigateToTab(tab.route) },
+                                    icon = { Icon(tab.icon, contentDescription = localizedLabel(tab)) },
+                                    label = {
+                                        Text(
+                                            text = localizedLabel(tab),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = extras.accentTint,
+                                        unselectedIconColor = extras.textTertiary,
+                                        unselectedTextColor = extras.textTertiary
+                                    )
+                                )
+                            }
+                        }
+                        HairlineDivider()
+                    }
                 }
             }
         }
@@ -202,9 +304,8 @@ fun DnexApp(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(if (isInFullScreenMedia) androidx.compose.foundation.layout.PaddingValues(0.dp) else innerPadding)
         ) {
-            // Adaptive Side Navigation for Tablet & Android TV (10-foot Executive Rail)
             if (showTopLevelNav && deviceProfile.useSideRail) {
                 if (deviceProfile.isTv) {
                     Column(
@@ -306,7 +407,7 @@ fun DnexApp(
                             filesViewModel.openPath(path, paneId = 0)
                             navigateToTab(Routes.FILES)
                         },
-                        onOpenFile = openFile,
+                        onOpenFile = { item -> openFile(item, false) },
                         onOpenDuplicates = { navController.navigate(Routes.DUPLICATES) },
                         onOpenTransfer = { navController.navigate(Routes.TRANSFER) },
                         onOpenVault = { navigateToTab(Routes.VAULT) }
@@ -320,8 +421,9 @@ fun DnexApp(
                         clipboard = clipboard,
                         onSetClipboard = { action, items -> mainViewModel.setClipboard(action, items) },
                         onClearClipboard = { mainViewModel.clearClipboard() },
-                        onOpenFile = openFile,
+                        onOpenFile = { item -> openFile(item, false) },
                         onShareItems = { items -> shareFiles(context, items) { mainViewModel.emitMessage(it) } },
+                        onSetWallpaper = { item -> wallpaperTargetPath = item.path },
                         onOpenSearch = { navController.navigate(Routes.search(FileTypeFilter.ALL)) },
                         onRequestPermission = { mainViewModel.openPermissionSheet() },
                         onNavigateToVault = { navigateToTab(Routes.VAULT) },
@@ -333,7 +435,7 @@ fun DnexApp(
                     VaultScreen(
                         viewModel = vaultViewModel,
                         isTv = deviceProfile.isTv,
-                        onOpenDecryptedFile = openFile,
+                        onOpenDecryptedFile = { item -> openFile(item, true) },
                         onGoToFiles = { navigateToTab(Routes.FILES) },
                         onMessage = { mainViewModel.emitMessage(it) }
                     )
@@ -432,19 +534,90 @@ fun DnexApp(
                         initialQuery = query,
                         thumbnailCache = container.thumbnailCache,
                         onBack = { navController.popBackStack() },
-                        onOpenItem = openFile
+                        onOpenItem = { item -> openFile(item, false) }
                     )
                 }
 
                 composable(
                     route = Routes.IMAGE_VIEWER,
-                    arguments = listOf(navArgument("path") { type = NavType.StringType })
+                    arguments = listOf(
+                        navArgument("path") { type = NavType.StringType },
+                        navArgument("vault") {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        }
+                    )
                 ) { entry ->
                     val path = entry.arguments?.getString("path").orEmpty()
+                    val isVault = entry.arguments?.getBoolean("vault") ?: false
                     ImageViewerScreen(
                         filePath = path,
+                        isVaultMedia = isVault,
+                        isTv = deviceProfile.isTv,
+                        container = container,
+                        onBack = {
+                            filesViewModel.refreshAllVisiblePanes()
+                            navController.popBackStack()
+                        },
+                        onShare = { p -> shareSinglePath(context, p) { mainViewModel.emitMessage(it) } },
+                        onOpenWith = { p ->
+                            openExternalFile(context, p, FileUtils.getMimeType(File(p).name, false)) {
+                                mainViewModel.emitMessage(it)
+                            }
+                        },
+                        onMessage = { mainViewModel.emitMessage(it) }
+                    )
+                }
+
+                composable(
+                    route = Routes.VIDEO_PLAYER,
+                    arguments = listOf(
+                        navArgument("path") { type = NavType.StringType },
+                        navArgument("vault") {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        }
+                    )
+                ) { entry ->
+                    val path = entry.arguments?.getString("path").orEmpty()
+                    val isVault = entry.arguments?.getBoolean("vault") ?: false
+                    VideoPlayerScreen(
+                        filePath = path,
+                        isVaultMedia = isVault,
+                        isTv = deviceProfile.isTv,
+                        container = container,
                         onBack = { navController.popBackStack() },
-                        onShare = { p -> shareSinglePath(context, p) { mainViewModel.emitMessage(it) } }
+                        onOpenWith = { p ->
+                            openExternalFile(context, p, FileUtils.getMimeType(File(p).name, false)) {
+                                mainViewModel.emitMessage(it)
+                            }
+                        },
+                        onMessage = { mainViewModel.emitMessage(it) }
+                    )
+                }
+
+                composable(
+                    route = Routes.AUDIO_PLAYER,
+                    arguments = listOf(
+                        navArgument("path") { type = NavType.StringType },
+                        navArgument("vault") {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        }
+                    )
+                ) { entry ->
+                    val path = entry.arguments?.getString("path").orEmpty()
+                    val isVault = entry.arguments?.getBoolean("vault") ?: false
+                    AudioPlayerScreen(
+                        filePath = path,
+                        isVaultMedia = isVault,
+                        playbackManager = container.mediaPlaybackManager,
+                        onBack = { navController.popBackStack() },
+                        onOpenWith = { p ->
+                            openExternalFile(context, p, FileUtils.getMimeType(File(p).name, false)) {
+                                mainViewModel.emitMessage(it)
+                            }
+                        }
                     )
                 }
 
@@ -486,6 +659,22 @@ fun DnexApp(
                 }
             }
         }
+    }
+
+    wallpaperTargetPath?.let { path ->
+        WallpaperTargetDialog(
+            isTv = deviceProfile.isTv,
+            onSelect = { target ->
+                wallpaperTargetPath = null
+                scope.launch {
+                    WallpaperHelper.setWallpaper(context, path, target).fold(
+                        onSuccess = { mainViewModel.emitMessage("Wallpaper updated (${target.label})") },
+                        onFailure = { mainViewModel.emitMessage(it.message ?: "Failed to set wallpaper") }
+                    )
+                }
+            },
+            onDismiss = { wallpaperTargetPath = null }
+        )
     }
 
     if (showPermissionSheet) {
